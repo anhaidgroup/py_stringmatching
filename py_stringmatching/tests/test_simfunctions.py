@@ -1920,6 +1920,16 @@ class Soft_TfidfTestCases(unittest.TestCase):
         self.assertEqual(self.soft_tfidf_non_ascii.get_raw_score(
                          ['á', 'b', 'á'], ['á', 'c']), 0.17541160386140586)
 
+    def test_zero_norm_bag_not_in_corpus(self):
+        # GH#62: when a corpus list is provided and bag2's tokens are absent
+        # from the corpus while bag1 has at least one in-corpus token, the
+        # second squared norm (v_y_2) accumulates to 0 while the first is
+        # positive, and the score computation raised ZeroDivisionError.
+        soft_tfidf = SoftTfIdf(corpus_list=[['a'], ['a', 'b']])
+        self.assertEqual(soft_tfidf.get_raw_score(['a', 'b'], ['c']), 0.0)
+        # symmetric case: both bags' tokens absent from the corpus
+        self.assertEqual(soft_tfidf.get_raw_score(['x'], ['c']), 0.0)
+
     @raises(TypeError)
     def test_invalid_input1_raw_score(self):
         self.soft_tfidf.get_raw_score(1, 1)
