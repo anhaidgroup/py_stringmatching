@@ -132,7 +132,7 @@ class SoftTfIdf(HybridSimilarityMeasure):
             v_x_2 += v_x * v_x
             v_y = idf * tf_y.get(element, 0)
             v_y_2 += v_y * v_y
-        return result if v_x_2 == 0 else result / (sqrt(v_x_2) * sqrt(v_y_2))
+        return 0.0 if v_x_2 == 0 or v_y_2 == 0 else result / (sqrt(v_x_2) * sqrt(v_y_2))
 
     def get_corpus_list(self):
         """Get corpus list.
